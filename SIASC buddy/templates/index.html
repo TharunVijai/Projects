@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIASC Chatbot</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome (for send icon) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+  <!-- jQuery -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+</head>
+<body>
+  <div class="chat-wrapper d-flex align-items-center justify-content-center">
+    <div class="chat-container card shadow-lg">
+      <div class="chat-header text-center py-3">
+        <h3> SIASC Chatbot</h3>
+      </div>
+
+      <div id="chat-container" class="chat-body">
+        <div class="message chatbot-message fade-in">
+          <div class="message-content">
+            Hi! I'm your SIASC Chatbot.. <br>How can I assist you today?
+          </div>
+        </div>
+      </div>
+
+      <form id="user-input-form" class="chat-footer d-flex">
+        <input type="text" id="user-input" class="form-control rounded-pill me-2" placeholder="Type your message..." autocomplete="off">
+        <button type="submit" class="btn btn-success rounded-circle send-btn">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- jQuery Script -->
+  <script>
+    $(document).ready(function() {
+      $('form').on('submit', function(event) {
+        event.preventDefault();
+        var user_input = $('#user-input').val().trim();
+        if (user_input !== '') {
+          $('#user-input').val('');
+          appendUserMessage(user_input);
+          $.ajax({
+            type: 'POST',
+            url: '/chat',
+            data: { user_input: user_input },
+            success: function(response) {
+              appendChatbotMessage(response);
+            }
+          });
+        }
+      });
+
+      function appendUserMessage(message) {
+        var msg = $('<div class="message user-message fade-in"><div class="message-content"></div></div>');
+        msg.find('.message-content').text(message);
+        $('#chat-container').append(msg);
+        scrollToBottom();
+      }
+
+      function appendChatbotMessage(message) {
+        var msg = $('<div class="message chatbot-message fade-in"><div class="message-content"></div></div>');
+        msg.find('.message-content').text(message);
+        $('#chat-container').append(msg);
+        scrollToBottom();
+      }
+
+      function scrollToBottom() {
+        $('#chat-container').stop().animate({
+          scrollTop: $('#chat-container')[0].scrollHeight
+        }, 500);
+      }
+    });
+  </script>
+</body>
+</html>
